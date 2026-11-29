@@ -6,7 +6,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
-
+const rentalBookingRoutes = require("./routes/rental-booking.routes");
 
 
 // Import Routes
@@ -37,6 +37,7 @@ app.get("/", async (req, res) => {
 
 // Mount Routes
 app.use("/api/equipment", equipmentRoutes);
+app.use("/api/bookings", rentalBookingRoutes);
 
 // Export the app for Vercel
 module.exports = app;

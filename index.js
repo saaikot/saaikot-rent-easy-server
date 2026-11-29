@@ -7,7 +7,9 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const rentalBookingRoutes = require("./routes/rental-booking.routes");
-
+const rentalFavoriteRoutes = require("./routes/rental-favorite.routes");
+const rentalPaymentRoutes = require("./routes/rental-payment.routes");
+const rentalAnalyticsRoutes = require("./routes/rental-analytics.routes");
 
 // Import Routes
 const equipmentRoutes = require("./routes/equipment.routes");
@@ -23,8 +25,9 @@ app.use(
 );
 
 // Parse JSON bodies
-app.use(express.json());
+app.use("/api/payments", rentalPaymentRoutes);
 
+app.use(express.json());
 // Health check route
 app.get("/", async (req, res) => {
   try {
@@ -38,7 +41,8 @@ app.get("/", async (req, res) => {
 // Mount Routes
 app.use("/api/equipment", equipmentRoutes);
 app.use("/api/bookings", rentalBookingRoutes);
-
+app.use("/api/analytics", rentalAnalyticsRoutes);
+app.use("/api/favorites", rentalFavoriteRoutes);
 // Export the app for Vercel
 module.exports = app;
 

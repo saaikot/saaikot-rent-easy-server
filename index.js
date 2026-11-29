@@ -1,0 +1,52 @@
+// Force Node.js to use Google's public DNS servers to resolve MongoDB Atlas SRV records
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const connectDB = require("./config/db");
+
+
+
+// Import Routes
+const equipmentRoutes = require("./routes/equipment.routes");
+
+const app = express();
+
+// CORS Configuration
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "*",
+    credentials: true,
+  })
+);
+
+// Parse JSON bodies
+app.use(express.json());
+
+// Health check route
+app.get("/", async (req, res) => {
+  try {
+    await connectDB();
+    res.json({ status: "ok", message: "RentEasy API is running and DB connected" });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: "Database connection failed" });
+  }
+});
+
+// Mount Routes
+app.use("/api/equipment", equipmentRoutes);
+
+// Export the app for Vercel
+module.exports = app;
+
+// Only listen locally
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running locally on port ${PORT}`);
+    });
+  });
+}

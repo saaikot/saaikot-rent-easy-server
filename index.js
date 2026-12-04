@@ -13,6 +13,7 @@ const rentalAnalyticsRoutes = require("./routes/rental-analytics.routes");
 
 // Import Routes
 const equipmentRoutes = require("./routes/equipment.routes");
+const rentalBookingRoutes = require("./routes/rental-booking.routes");
 
 const app = express();
 

@@ -14,14 +14,21 @@ const rentalAnalyticsRoutes = require("./routes/rental-analytics.routes");
 
 const app = express();
 
-app.use(cors({
-  origin: process.env.CLIENT_URL || "*",
-  credentials: true,
-}));
+// 👇 CORS Configuration (Fixed for Vercel Live & Localhost)
+app.use(
+  cors({
+    origin: [
+      "https://saaikot-rent-easy-client.vercel.app",
+      "http://localhost:3001"
+    ],
+    credentials: true,
+  })
+);
 
-// Payment route 
+// ⚠️ Payment routes must be mounted BEFORE express.json()
 app.use("/api/payments", rentalPaymentRoutes);
 
+// Parse JSON bodies
 app.use(express.json());
 
 // Database Connection Middleware
@@ -34,6 +41,7 @@ app.use(async (req, res, next) => {
   }
 });
 
+// Health check route
 app.get("/", (req, res) => {
   res.json({ status: "ok", message: "RentEasy API is running" });
 });
@@ -45,10 +53,10 @@ app.use("/api/bookings", rentalBookingRoutes);
 app.use("/api/favorites", rentalFavoriteRoutes);
 app.use("/api/analytics", rentalAnalyticsRoutes);
 
-// Export for Vercel
+// Export for Vercel Serverless
 module.exports = app;
 
-// Local server
+// Local server listener
 if (process.env.NODE_ENV !== "production") {
   const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => console.log(`🚀 Local server on port ${PORT}`));

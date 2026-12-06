@@ -2,28 +2,39 @@
 const mongoose = require("mongoose");
 const dns = require("dns");
 
+
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
-let cachedPromise = null;
+let cached = global.mongoose;
 
-const connectDB = async () => {
-  if (cachedPromise) return cachedPromise;
+if (!cached) {
+  cached = global.mongoose = { conn: null, promise: null };
+}
 
-  cachedPromise = mongoose
-    .connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000,
-    })
-    .then((conn) => {
-      console.log(`✅ MongoDB connected: ${conn.connection.host}`);
-      return conn;
-    })
-    .catch((error) => {
-      cachedPromise = null;
-      console.error("❌ MongoDB connection error:", error.message);
-      throw error;
+async function connectDB() {
+  if (cached.conn) {
+    return cached.conn;
+  }
+
+  if (!cached.promise) {
+    const opts = {
+      bufferCommands: false,
+    };
+
+    cached.promise = mongoose.connect(process.env.MONGODB_URI, opts).then((mongoose) => {
+      return mongoose;
     });
+  }
+  
+  try {
+    cached.conn = await cached.promise;
+  } catch (e) {
+    cached.promise = null;
+    console.error("❌ MongoDB Error:", e.message);
+    throw e;
+  }
 
-  return cachedPromise;
-};
+  return cached.conn;
+}
 
 module.exports = connectDB;

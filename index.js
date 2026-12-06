@@ -1,4 +1,4 @@
-// server/index.js
+// backend/index.js
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -11,33 +11,34 @@ const rentalBookingRoutes = require("./routes/rental-booking.routes");
 const rentalFavoriteRoutes = require("./routes/rental-favorite.routes");
 const rentalPaymentRoutes = require("./routes/rental-payment.routes");
 const rentalAnalyticsRoutes = require("./routes/rental-analytics.routes");
+const { stripeWebhook } = require("./controllers/rental-payment.controller");
 
 const app = express();
 
-// CORS Configuration (Fixed for Live Client)
 app.use(
   cors({
     origin: [
       "https://saaikot-rent-easy-client.vercel.app",
-      "http://localhost:3001"
+      "http://localhost:3001",
+      "http://localhost:3000"
     ],
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
-// Payment routes must be mounted BEFORE express.json()
-app.use("/api/payments", rentalPaymentRoutes);
+// 👇 ১. Stripe Webhook MUST be before express.json()
+app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhook);
 
+// 👇 ২. JSON Parser for other routes
 app.use(express.json());
 
-// Database Connection Middleware
+// 👇 ৩. Database Connection Middleware (Must be before other routes)
 app.use(async (req, res, next) => {
   try {
     await connectDB();
     next();
   } catch (error) {
+    console.error("❌ MongoDB connection error:", error.message);
     return res.status(500).json({ error: "Database connection failed" });
   }
 });
@@ -46,6 +47,8 @@ app.get("/", (req, res) => {
   res.json({ status: "ok", message: "RentEasy API is running" });
 });
 
+// 👇 ৪. Mount Routes (Payment routes without webhook)
+app.use("/api/payments", rentalPaymentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/equipment", equipmentRoutes);
 app.use("/api/bookings", rentalBookingRoutes);

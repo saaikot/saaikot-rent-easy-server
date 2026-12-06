@@ -1,4 +1,4 @@
-// server/middleware/auth.middleware.js
+// backend/middleware/auth.middleware.js
 const { createRemoteJWKSet, jwtVerify } = require("jose");
 const User = require("../models/user.model");
 

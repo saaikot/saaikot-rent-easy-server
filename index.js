@@ -56,3 +56,13 @@ if (!process.env.VERCEL) {
     });
   });
 }
+module.exports = app;
+
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running locally on port ${PORT}`);
+    });
+  });
+}

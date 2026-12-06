@@ -1,7 +1,9 @@
-// backend/config/db.js
+// server/config/db.js
 const mongoose = require("mongoose");
+const dns = require("dns");
 
-// Cache the connection promise to reuse it across Vercel serverless invocations
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
 let cachedPromise = null;
 
 const connectDB = async () => {

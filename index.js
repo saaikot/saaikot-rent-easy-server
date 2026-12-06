@@ -11,7 +11,6 @@ const rentalBookingRoutes = require("./routes/rental-booking.routes");
 const rentalFavoriteRoutes = require("./routes/rental-favorite.routes");
 const rentalPaymentRoutes = require("./routes/rental-payment.routes");
 const rentalAnalyticsRoutes = require("./routes/rental-analytics.routes");
-const { stripeWebhook } = require("./controllers/rental-payment.controller");
 
 const app = express();
 
@@ -26,19 +25,15 @@ app.use(
   })
 );
 
-// 👇 ১. Stripe Webhook MUST be before express.json()
-app.post("/api/payments/webhook", express.raw({ type: "application/json" }), stripeWebhook);
-
-// 👇 ২. JSON Parser for other routes
+// Middleware to parse JSON bodies
 app.use(express.json());
 
-// 👇 ৩. Database Connection Middleware (Must be before other routes)
+// Database Connection Middleware
 app.use(async (req, res, next) => {
   try {
     await connectDB();
     next();
   } catch (error) {
-    console.error("❌ MongoDB connection error:", error.message);
     return res.status(500).json({ error: "Database connection failed" });
   }
 });
@@ -47,7 +42,7 @@ app.get("/", (req, res) => {
   res.json({ status: "ok", message: "RentEasy API is running" });
 });
 
-// 👇 ৪. Mount Routes (Payment routes without webhook)
+// Mount Routes
 app.use("/api/payments", rentalPaymentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/equipment", equipmentRoutes);

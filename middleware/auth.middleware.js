@@ -1,12 +1,6 @@
 // backend/middleware/auth.middleware.js
-const { createRemoteJWKSet, jwtVerify } = require("jose");
+const jwt = require("jsonwebtoken");
 const User = require("../models/user.model");
-
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL || "https://saaikot-rent-easy-client.vercel.app";
-
-const JWKS = createRemoteJWKSet(
-  new URL(`${BETTER_AUTH_URL}/api/auth/jwks`)
-);
 
 const verifyToken = async (req, res, next) => {
   try {
@@ -17,15 +11,11 @@ const verifyToken = async (req, res, next) => {
       return res.status(401).json({ message: "No token provided" });
     }
 
-    const { payload } = await jwtVerify(token, JWKS);
+    //  jsonwebtoken 
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    const userId = payload.sub || payload.id || payload.userId;
-    const userEmail = payload.email;
-
-    let user = null;
-    if (userId) user = await User.findById(userId).lean();
-    if (!user && userEmail) user = await User.findOne({ email: userEmail }).lean();
-
+    
+    const user = await User.findOne({ email: decoded.email }).lean();
     if (!user) {
       return res.status(401).json({ message: "User not found in database" });
     }
@@ -39,8 +29,7 @@ const verifyToken = async (req, res, next) => {
     
     next();
   } catch (err) {
-    console.error("❌ JWT Verification Failed:", err.message);
-    return res.status(401).json({ message: "Invalid token", error: err.message });
+    return res.status(401).json({ message: "Invalid or expired token", error: err.message });
   }
 };
 

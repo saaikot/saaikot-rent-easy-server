@@ -5,7 +5,7 @@ const User = require("../models/user.model");
 
 const router = express.Router();
 
-// GET /api/users/me (Get logged-in user's profile)
+// Get my profile
 router.get("/me", verifyToken, async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
@@ -16,7 +16,7 @@ router.get("/me", verifyToken, async (req, res) => {
   }
 });
 
-// PUT /api/users/me (Update profile)
+// Update my profile
 router.put("/me", verifyToken, async (req, res) => {
   try {
     const allowed = ["name", "phone", "address", "image"];
@@ -32,7 +32,7 @@ router.put("/me", verifyToken, async (req, res) => {
   }
 });
 
-// GET /api/users/admin/all (Admin: Get all users)
+// Admin: Get all users
 router.get("/admin/all", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const users = await User.find().sort({ createdAt: -1 });
@@ -42,7 +42,7 @@ router.get("/admin/all", verifyToken, verifyAdmin, async (req, res) => {
   }
 });
 
-// PATCH /api/users/admin/role/:id (Admin: Change user role)
+// Admin: Change user role
 router.patch("/admin/role/:id", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const { role } = req.body;
